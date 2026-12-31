@@ -20,7 +20,7 @@ let activeVoices = 0;
 let lastExplosionSoundAt = 0;
 let lastLaunchSoundAt = 0;
 
-const MAX_ACTIVE_VOICES = 16;
+const MAX_ACTIVE_VOICES = 24;
 
 function ensureAudioGraph(): { ctx: AudioContext; dry: GainNode; wet: GainNode } | null {
   if (typeof window === 'undefined') return null;
@@ -179,12 +179,252 @@ function playSoftPadChord(
   });
 }
 
-const BG_PROGRESSION = [
-  { pad: [130.81, 196.0, 246.94], melody: [261.63, 329.63, 392.0, 493.88, 587.33, 392.0] },
-  { pad: [110.0, 164.81, 196.0], melody: [220.0, 261.63, 329.63, 493.88, 440.0, 329.63] },
-  { pad: [87.31, 130.81, 164.81], melody: [174.61, 220.0, 261.63, 329.63, 440.0, 392.0] },
-  { pad: [98.0, 146.83, 196.0], melody: [196.0, 246.94, 293.66, 329.63, 392.0, 293.66] },
+// Note frequency helpers for a warm, cozy upright felt-piano rendition of "Vive le vent" (C major)
+const N = {
+  C3: 130.81,
+  D3: 146.83,
+  E3: 164.81,
+  F3: 174.61,
+  G3: 196.0,
+  A3: 220.0,
+  B3: 246.94,
+  C4: 261.63,
+  D4: 293.66,
+  E4: 329.63,
+  F4: 349.23,
+  G4: 392.0,
+  C5: 523.25,
+};
+
+interface MelodyNote {
+  f: number;
+  beat: number; // start offset in beats (0..4)
+  dur: number; // length in beats
+  v?: number;
+}
+
+interface PianoMeasure {
+  pad: number[];
+  bass: MelodyNote[];
+  melody: MelodyNote[];
+}
+
+// Complete 16-bar "Vive le vent" (Jingle Bells) chorus in C major
+const VIVE_LE_VENT_BARS: PianoMeasure[] = [
+  // 1: Vi-ve le vent
+  {
+    pad: [N.C3, N.E3, N.G3],
+    bass: [
+      { f: N.C3, beat: 0, dur: 2, v: 0.032 },
+      { f: N.G3, beat: 2, dur: 2, v: 0.026 },
+    ],
+    melody: [
+      { f: N.E4, beat: 0, dur: 1, v: 0.072 },
+      { f: N.E4, beat: 1, dur: 1, v: 0.068 },
+      { f: N.E4, beat: 2, dur: 2, v: 0.076 },
+    ],
+  },
+  // 2: vi-ve le vent
+  {
+    pad: [N.C3, N.E3, N.G3],
+    bass: [
+      { f: N.C3, beat: 0, dur: 2, v: 0.032 },
+      { f: N.G3, beat: 2, dur: 2, v: 0.026 },
+    ],
+    melody: [
+      { f: N.E4, beat: 0, dur: 1, v: 0.072 },
+      { f: N.E4, beat: 1, dur: 1, v: 0.068 },
+      { f: N.E4, beat: 2, dur: 2, v: 0.078 },
+    ],
+  },
+  // 3: vi-ve le vent d'hi-
+  {
+    pad: [N.C3, N.E3, N.G3],
+    bass: [
+      { f: N.C3, beat: 0, dur: 2, v: 0.032 },
+      { f: N.G3, beat: 2, dur: 2, v: 0.026 },
+    ],
+    melody: [
+      { f: N.E4, beat: 0, dur: 1, v: 0.072 },
+      { f: N.G4, beat: 1, dur: 1, v: 0.082 },
+      { f: N.C4, beat: 2, dur: 1.5, v: 0.072 },
+      { f: N.D4, beat: 3.5, dur: 0.5, v: 0.065 },
+    ],
+  },
+  // 4: -ver
+  {
+    pad: [N.C3, N.E3, N.G3],
+    bass: [
+      { f: N.C3, beat: 0, dur: 2, v: 0.032 },
+      { f: N.E3, beat: 1, dur: 2, v: 0.024 },
+      { f: N.G3, beat: 2, dur: 2, v: 0.026 },
+    ],
+    melody: [{ f: N.E4, beat: 0, dur: 3.8, v: 0.082 }],
+  },
+  // 5: Qui s'en va sif-flant
+  {
+    pad: [N.F3, N.A3, N.C4],
+    bass: [
+      { f: N.F3, beat: 0, dur: 2, v: 0.032 },
+      { f: N.A3, beat: 2, dur: 2, v: 0.025 },
+    ],
+    melody: [
+      { f: N.F4, beat: 0, dur: 1, v: 0.076 },
+      { f: N.F4, beat: 1, dur: 1, v: 0.072 },
+      { f: N.F4, beat: 2, dur: 1.5, v: 0.078 },
+      { f: N.F4, beat: 3.5, dur: 0.5, v: 0.065 },
+    ],
+  },
+  // 6: souf-flant dans les grands
+  {
+    pad: [N.C3, N.E3, N.G3],
+    bass: [
+      { f: N.C3, beat: 0, dur: 2, v: 0.032 },
+      { f: N.G3, beat: 2, dur: 2, v: 0.026 },
+    ],
+    melody: [
+      { f: N.F4, beat: 0, dur: 1, v: 0.074 },
+      { f: N.E4, beat: 1, dur: 1, v: 0.072 },
+      { f: N.E4, beat: 2, dur: 1, v: 0.068 },
+      { f: N.E4, beat: 3, dur: 0.5, v: 0.062 },
+      { f: N.E4, beat: 3.5, dur: 0.5, v: 0.062 },
+    ],
+  },
+  // 7: sa-pins verts, oh
+  {
+    pad: [N.D3, N.A3],
+    bass: [
+      { f: N.D3, beat: 0, dur: 2, v: 0.03 },
+      { f: N.A3, beat: 2, dur: 2, v: 0.024 },
+    ],
+    melody: [
+      { f: N.E4, beat: 0, dur: 1, v: 0.072 },
+      { f: N.D4, beat: 1, dur: 1, v: 0.072 },
+      { f: N.D4, beat: 2, dur: 1, v: 0.068 },
+      { f: N.E4, beat: 3, dur: 1, v: 0.074 },
+    ],
+  },
+  // 8: oh oh !
+  {
+    pad: [N.G3, N.B3],
+    bass: [
+      { f: N.G3, beat: 0, dur: 2, v: 0.032 },
+      { f: N.B3, beat: 2, dur: 2, v: 0.024 },
+    ],
+    melody: [
+      { f: N.D4, beat: 0, dur: 2, v: 0.074 },
+      { f: N.G4, beat: 2, dur: 2, v: 0.082 },
+    ],
+  },
+  // 9: Vi-ve le temps
+  {
+    pad: [N.C3, N.E3, N.G3],
+    bass: [
+      { f: N.C3, beat: 0, dur: 2, v: 0.032 },
+      { f: N.G3, beat: 2, dur: 2, v: 0.026 },
+    ],
+    melody: [
+      { f: N.E4, beat: 0, dur: 1, v: 0.072 },
+      { f: N.E4, beat: 1, dur: 1, v: 0.068 },
+      { f: N.E4, beat: 2, dur: 2, v: 0.076 },
+    ],
+  },
+  // 10: vi-ve le temps
+  {
+    pad: [N.C3, N.E3, N.G3],
+    bass: [
+      { f: N.C3, beat: 0, dur: 2, v: 0.032 },
+      { f: N.G3, beat: 2, dur: 2, v: 0.026 },
+    ],
+    melody: [
+      { f: N.E4, beat: 0, dur: 1, v: 0.072 },
+      { f: N.E4, beat: 1, dur: 1, v: 0.068 },
+      { f: N.E4, beat: 2, dur: 2, v: 0.078 },
+    ],
+  },
+  // 11: vi-ve le temps d'hi-
+  {
+    pad: [N.C3, N.E3, N.G3],
+    bass: [
+      { f: N.C3, beat: 0, dur: 2, v: 0.032 },
+      { f: N.G3, beat: 2, dur: 2, v: 0.026 },
+    ],
+    melody: [
+      { f: N.E4, beat: 0, dur: 1, v: 0.072 },
+      { f: N.G4, beat: 1, dur: 1, v: 0.082 },
+      { f: N.C4, beat: 2, dur: 1.5, v: 0.072 },
+      { f: N.D4, beat: 3.5, dur: 0.5, v: 0.065 },
+    ],
+  },
+  // 12: -ver
+  {
+    pad: [N.C3, N.E3, N.G3],
+    bass: [
+      { f: N.C3, beat: 0, dur: 2, v: 0.032 },
+      { f: N.E3, beat: 1, dur: 2, v: 0.024 },
+      { f: N.G3, beat: 2, dur: 2, v: 0.026 },
+    ],
+    melody: [{ f: N.E4, beat: 0, dur: 3.8, v: 0.082 }],
+  },
+  // 13: Bou-le de nei-ge et
+  {
+    pad: [N.F3, N.A3, N.C4],
+    bass: [
+      { f: N.F3, beat: 0, dur: 2, v: 0.032 },
+      { f: N.A3, beat: 2, dur: 2, v: 0.025 },
+    ],
+    melody: [
+      { f: N.F4, beat: 0, dur: 1, v: 0.076 },
+      { f: N.F4, beat: 1, dur: 1, v: 0.072 },
+      { f: N.F4, beat: 2, dur: 1.5, v: 0.078 },
+      { f: N.F4, beat: 3.5, dur: 0.5, v: 0.065 },
+    ],
+  },
+  // 14: jour de l'an et bon-
+  {
+    pad: [N.C3, N.E3, N.G3],
+    bass: [
+      { f: N.C3, beat: 0, dur: 2, v: 0.032 },
+      { f: N.G3, beat: 2, dur: 2, v: 0.026 },
+    ],
+    melody: [
+      { f: N.F4, beat: 0, dur: 1, v: 0.074 },
+      { f: N.E4, beat: 1, dur: 1, v: 0.072 },
+      { f: N.E4, beat: 2, dur: 1, v: 0.068 },
+      { f: N.E4, beat: 3, dur: 0.5, v: 0.062 },
+      { f: N.E4, beat: 3.5, dur: 0.5, v: 0.062 },
+    ],
+  },
+  // 15: -ne an-née grand-
+  {
+    pad: [N.G3, N.B3],
+    bass: [
+      { f: N.G3, beat: 0, dur: 2, v: 0.032 },
+      { f: N.B3, beat: 2, dur: 2, v: 0.024 },
+    ],
+    melody: [
+      { f: N.G4, beat: 0, dur: 1, v: 0.08 },
+      { f: N.G4, beat: 1, dur: 1, v: 0.076 },
+      { f: N.F4, beat: 2, dur: 1, v: 0.074 },
+      { f: N.D4, beat: 3, dur: 1, v: 0.072 },
+    ],
+  },
+  // 16: -mère !
+  {
+    pad: [N.C3, N.E3, N.G3],
+    bass: [
+      { f: N.C3, beat: 0, dur: 3.6, v: 0.036 },
+      { f: N.G3, beat: 0.14, dur: 3.4, v: 0.026 },
+    ],
+    melody: [
+      { f: N.C4, beat: 0, dur: 3.6, v: 0.084 },
+      { f: N.C5, beat: 0.04, dur: 3.0, v: 0.022 },
+    ],
+  },
 ];
+
+const BEAT_SEC = 0.5;
+const BAR_MS = Math.round(BEAT_SEC * 4 * 1000);
 
 export function startBackgroundMusic(enabled: boolean) {
   if (!enabled) {
@@ -203,20 +443,23 @@ export function startBackgroundMusic(enabled: boolean) {
     const g = ensureAudioGraph();
     if (!g) return;
 
-    const now = g.ctx.currentTime + 0.1;
-    const bar = BG_PROGRESSION[bgStep % BG_PROGRESSION.length];
+    const now = g.ctx.currentTime + 0.08;
+    const bar = VIVE_LE_VENT_BARS[bgStep % VIVE_LE_VENT_BARS.length];
     bgStep += 1;
 
-    playSoftPadChord(g, bar.pad, now, 4.6, 0.015);
+    playSoftPadChord(g, bar.pad, now, BEAT_SEC * 4.2, 0.011);
 
-    bar.melody.forEach((freq, idx) => {
-      const vel = idx === 3 ? 0.056 : idx === 0 ? 0.048 : 0.036;
-      playPianoKey(g, freq, now + idx * 0.72, 2.5, vel);
+    bar.bass.forEach((n) => {
+      playPianoKey(g, n.f, now + n.beat * BEAT_SEC, n.dur * BEAT_SEC * 1.15, n.v ?? 0.028);
+    });
+
+    bar.melody.forEach((n) => {
+      playPianoKey(g, n.f, now + n.beat * BEAT_SEC, Math.max(0.7, n.dur * BEAT_SEC * 1.35), n.v ?? 0.072);
     });
   };
 
   scheduleMeasure();
-  bgMusicTimer = window.setInterval(scheduleMeasure, 4400);
+  bgMusicTimer = window.setInterval(scheduleMeasure, BAR_MS);
 }
 
 export function stopBackgroundMusic() {
@@ -232,22 +475,10 @@ export function playGrandCelebrationSound(enabled: boolean) {
   const g = ensureAudioGraph();
   if (!g) return;
 
+  // Start cleanly on the opening bar of "Vive le vent" solo piano
+  bgStep = 0;
+  stopBackgroundMusic();
   startBackgroundMusic(true);
-  const now = g.ctx.currentTime + 0.05;
-
-  const notes = [
-    { f: 196.0, t: 0.0, v: 0.09 },
-    { f: 261.63, t: 0.14, v: 0.09 },
-    { f: 329.63, t: 0.28, v: 0.1 },
-    { f: 392.0, t: 0.42, v: 0.1 },
-    { f: 493.88, t: 0.58, v: 0.11 },
-    { f: 587.33, t: 0.76, v: 0.11 },
-    { f: 659.25, t: 0.96, v: 0.11 },
-    { f: 783.99, t: 1.2, v: 0.1 },
-    { f: 1046.5, t: 1.52, v: 0.1 },
-  ];
-
-  notes.forEach((n) => playPianoKey(g, n.f, now + n.t, 2.7, n.v));
 }
 
 export function playSecretLetterPiano(enabled: boolean) {
@@ -255,18 +486,23 @@ export function playSecretLetterPiano(enabled: boolean) {
   const g = ensureAudioGraph();
   if (!g) return;
 
+  // Delicate piano phrase of "Vive le vent" ("Vive le vent, vive le vent d'hiver")
   const now = g.ctx.currentTime + 0.05;
+  const b = 0.42;
   const notes = [
-    { f: 220.0, t: 0.0, v: 0.1 },
-    { f: 261.63, t: 0.18, v: 0.09 },
-    { f: 329.63, t: 0.36, v: 0.1 },
-    { f: 440.0, t: 0.58, v: 0.1 },
-    { f: 523.25, t: 0.86, v: 0.1 },
-    { f: 493.88, t: 1.16, v: 0.09 },
-    { f: 659.25, t: 1.48, v: 0.1 },
-    { f: 523.25, t: 1.98, v: 0.1 },
+    { f: N.E4, t: 0 * b, d: 0.9, v: 0.088 },
+    { f: N.E4, t: 1 * b, d: 0.9, v: 0.082 },
+    { f: N.E4, t: 2 * b, d: 1.5, v: 0.092 },
+    { f: N.E4, t: 4 * b, d: 0.9, v: 0.088 },
+    { f: N.E4, t: 5 * b, d: 0.9, v: 0.082 },
+    { f: N.E4, t: 6 * b, d: 1.5, v: 0.092 },
+    { f: N.E4, t: 8 * b, d: 0.9, v: 0.088 },
+    { f: N.G4, t: 9 * b, d: 0.9, v: 0.096 },
+    { f: N.C4, t: 10 * b, d: 1.2, v: 0.088 },
+    { f: N.D4, t: 11.4 * b, d: 0.65, v: 0.08 },
+    { f: N.E4, t: 12 * b, d: 2.6, v: 0.1 },
   ];
-  notes.forEach((n) => playPianoKey(g, n.f, now + n.t, 2.8, n.v));
+  notes.forEach((n) => playPianoKey(g, n.f, now + n.t, n.d, n.v));
 }
 
 export function playBirthdayPiano(enabled: boolean) {
