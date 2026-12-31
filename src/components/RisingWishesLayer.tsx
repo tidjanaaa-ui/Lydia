@@ -15,32 +15,23 @@ interface RisingWishesLayerProps {
 }
 
 /**
- * Side lanes strictly positioned OUTSIDE the center countdown/headline/envelope zone
- * so floating wishes NEVER obstruct the main text or each other.
+ * Two spacious side lanes positioned strictly outside the centered countdown,
+ * crescent moon focal point, and envelope so complete poetic wishes wrap cleanly
+ * and NEVER overlap each other or the main content.
  */
 const LANE_CONFIGS = [
-  // Left outer lane (visible on all sizes, ultra-clean beside envelope on md+)
   {
     className:
-      'left-3 sm:left-[3%] lg:left-[3.5%] max-w-[42vw] sm:max-w-[180px] lg:max-w-[215px] text-left opacity-55 sm:opacity-100',
+      'left-3 sm:left-[3%] lg:left-[3.5%] max-w-[40vw] sm:max-w-[230px] lg:max-w-[270px] text-left opacity-55 sm:opacity-100',
   },
-  // Right outer lane
   {
     className:
-      'right-3 sm:right-[3%] lg:right-[3.5%] max-w-[42vw] sm:max-w-[180px] lg:max-w-[215px] text-right opacity-55 sm:opacity-100',
-  },
-  // Left inner lane (large desktop only, strictly clear of centered envelope)
-  {
-    className: 'left-[13%] xl:left-[14.5%] max-w-[185px] text-left hidden xl:block',
-  },
-  // Right inner lane (large desktop only, strictly clear of centered envelope)
-  {
-    className: 'right-[13%] xl:right-[14.5%] max-w-[185px] text-right hidden xl:block',
+      'right-3 sm:right-[3%] lg:right-[3.5%] max-w-[40vw] sm:max-w-[230px] lg:max-w-[270px] text-right opacity-55 sm:opacity-100',
   },
 ];
 
-const RISE_DURATION_MS = 15000;
-const SPAWN_INTERVAL_PER_LANE_MS = 5200; // Guarantees ~35% vertical gap between consecutive wishes in each lane
+const RISE_DURATION_MS = 18500;
+const SPAWN_INTERVAL_PER_LANE_MS = 6800;
 
 export default function RisingWishesLayer({ active, onWishClick }: RisingWishesLayerProps) {
   const [items, setItems] = useState<RisingWishItem[]>([]);
@@ -81,9 +72,8 @@ export default function RisingWishesLayer({ active, onWishClick }: RisingWishesL
 
     const timers: number[] = [];
 
-    // Seed each lane with staggered starts so wishes gracefully rise right away with zero overlap
     LANE_CONFIGS.forEach((_, laneIdx) => {
-      const initialDelay = 180 + laneIdx * 1300;
+      const initialDelay = 250 + laneIdx * 3400;
       const startTimer = window.setTimeout(() => {
         spawnInLane(laneIdx);
         const interval = window.setInterval(() => {
@@ -116,8 +106,7 @@ export default function RisingWishesLayer({ active, onWishClick }: RisingWishesL
             style={{
               animationDuration: `${item.durationMs}ms`,
             }}
-            className={`animate-wish-rise pointer-events-auto absolute bottom-0 cursor-pointer whitespace-nowrap truncate font-display text-[14px] italic text-[#F4E4BE]/76 transition-colors hover:text-[#FFF6D6] sm:text-[17px] lg:text-[18.5px] ${lane.className}`}
-            title={item.text}
+            className={`animate-wish-rise pointer-events-auto absolute bottom-0 cursor-pointer font-display text-[14.5px] italic leading-[1.35] text-[#F4E4BE]/82 drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] transition-colors hover:text-[#FFF8DE] sm:text-[17px] lg:text-[18px] ${lane.className}`}
           >
             {item.text}
           </button>

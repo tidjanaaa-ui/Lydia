@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, RotateCcw, Volume2, VolumeX, Check, Trash2, Send, Gift } from 'lucide-react';
+import { Download, RotateCcw, Check, Trash2, Send, Gift } from 'lucide-react';
 import {
   ESSENCE_CARDS,
   HERO_IMAGE,
@@ -10,6 +10,7 @@ import {
 import { downloadKeepsakeCard } from '../utils/generateKeepsakeCard';
 import SecretMajesticLetter from './SecretMajesticLetter';
 import BirthdaySurpriseModal from './BirthdaySurpriseModal';
+import RealisticGift3D from './RealisticGift3D';
 
 interface SavedWish {
   id: string;
@@ -19,8 +20,6 @@ interface SavedWish {
 }
 
 interface EditorialLetterProps {
-  soundEnabled: boolean;
-  onToggleSound: () => void;
   onFireworkBurst: (x: number, y: number) => void;
   onPetalShower: (x: number, y: number, count?: number) => void;
   onLaunchLantern: (x: number) => void;
@@ -28,6 +27,7 @@ interface EditorialLetterProps {
   onChime: (pitchOffset?: number) => void;
   onPlaySecretPiano: () => void;
   onPlayBirthdayPiano: () => void;
+  onWaxCrack: (stage: 1 | 2 | 3) => void;
 }
 
 const STORAGE_KEY = 'lyddie_takam_2027_wishes_v1';
@@ -70,8 +70,6 @@ function SafeImage({
 }
 
 export default function EditorialLetter({
-  soundEnabled,
-  onToggleSound,
   onFireworkBurst,
   onPetalShower,
   onLaunchLantern,
@@ -79,6 +77,7 @@ export default function EditorialLetter({
   onChime,
   onPlaySecretPiano,
   onPlayBirthdayPiano,
+  onWaxCrack,
 }: EditorialLetterProps) {
   const [selectedMonthIdx, setSelectedMonthIdx] = useState<number>(0);
   const [openedMonths, setOpenedMonths] = useState<Set<number>>(() => new Set([0]));
@@ -129,6 +128,9 @@ export default function EditorialLetter({
     }
   };
 
+  const isBirthdayUnlocked = () =>
+    new Date().getTime() >= new Date(2027, 1, 8, 0, 0, 0, 0).getTime();
+
   const handleSelectMonth = (idx: number, event: React.MouseEvent<HTMLButtonElement>) => {
     setSelectedMonthIdx(idx);
     setOpenedMonths((prev) => {
@@ -138,8 +140,12 @@ export default function EditorialLetter({
     });
     const rect = event.currentTarget.getBoundingClientRect();
     const isBirthdayMonth = Boolean(MONTH_WISHES_2027[idx]?.isBirthday);
-    onPetalShower(rect.left + rect.width / 2, rect.top + rect.height / 2, isBirthdayMonth ? 44 : 24);
-    if (isBirthdayMonth) {
+    onPetalShower(
+      rect.left + rect.width / 2,
+      rect.top + rect.height / 2,
+      isBirthdayMonth && isBirthdayUnlocked() ? 44 : 24
+    );
+    if (isBirthdayMonth && isBirthdayUnlocked()) {
       onFireworkBurst(rect.left + rect.width / 2, Math.max(120, rect.top - 40));
       onPlayBirthdayPiano();
     } else {
@@ -148,9 +154,13 @@ export default function EditorialLetter({
   };
 
   const handleOpenBirthdaySurprise = () => {
-    onPlayBirthdayPiano();
-    onFireworkBurst(window.innerWidth * 0.5, window.innerHeight * 0.25);
-    onPetalShower(window.innerWidth / 2, window.innerHeight * 0.4, 48);
+    if (isBirthdayUnlocked()) {
+      onPlayBirthdayPiano();
+      onFireworkBurst(window.innerWidth * 0.5, window.innerHeight * 0.25);
+      onPetalShower(window.innerWidth / 2, window.innerHeight * 0.4, 48);
+    } else {
+      onWaxCrack(1);
+    }
     setBirthdayModalOpen(true);
   };
 
@@ -212,8 +222,7 @@ export default function EditorialLetter({
 
   const handleOpenSecretLetter = (e: React.MouseEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    onPetalShower(rect.left + rect.width / 2, rect.top + rect.height / 2, 48);
-    onPlaySecretPiano();
+    onPetalShower(rect.left + rect.width / 2, rect.top + rect.height / 2, 26);
     setSecretLetterOpen(true);
   };
 
@@ -229,9 +238,9 @@ export default function EditorialLetter({
           className="h-[2px] bg-gradient-to-r from-[#B08D44] via-[#E4C47C] to-[#7F2D3A] transition-all duration-150"
           style={{ width: `${readProgress}%` }}
         />
-        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-6 py-4">
-          {/* Navigation links (wordmark removed per request) */}
-          <nav className="flex items-center gap-5 sm:gap-7 font-ui text-[13px] font-medium text-[#5C554D] overflow-x-auto">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-center px-6 py-4">
+          {/* Clean centered navigation links */}
+          <nav className="flex items-center gap-6 sm:gap-9 font-ui text-[13px] font-medium text-[#5C554D] overflow-x-auto">
             <a
               href="#lettre"
               className="hover:text-[#1C1917] transition-colors whitespace-nowrap shrink-0"
@@ -257,17 +266,6 @@ export default function EditorialLetter({
               Tes Vœux
             </a>
           </nav>
-
-          {/* Primary action (no star icon beside Lancer un vœu) */}
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={handleLaunchCelebration}
-              className="inline-flex cursor-pointer items-center justify-center rounded-full bg-[#1C1917] px-5 py-2 font-ui text-[12px] font-medium text-[#FBF9F5] transition-colors hover:bg-[#7F2D3A] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B08D44]"
-            >
-              Lancer un vœu
-            </button>
-          </div>
         </div>
       </header>
 
@@ -276,50 +274,16 @@ export default function EditorialLetter({
         <section className="border-b border-[#E5DEC9]">
           <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-stretch gap-10 px-6 py-16 lg:grid-cols-12 lg:gap-14 lg:py-24">
             <div className="flex flex-col justify-center lg:col-span-6">
-              <div className="font-ui text-[12px] tracking-[0.14em] text-[#8C6D32] uppercase">
-                <span>31 décembre 2026</span>
-                <span className="mx-2" aria-hidden="true">·</span>
-                <span>1er janvier 2027</span>
-                <span className="mx-2" aria-hidden="true">·</span>
-                <span>Édition unique</span>
-              </div>
-
-              <h1 className="mt-5 font-display text-[clamp(2.6rem,4.8vw,4.35rem)] font-medium leading-[1.06] tracking-tight text-[#1C1917]">
+              <h1 className="font-display text-[clamp(2.6rem,4.8vw,4.35rem)] font-medium leading-[1.06] tracking-tight text-[#1C1917]">
                 Bienvenue dans l’année 2027,{' '}
                 <span className="italic font-normal text-[#7F2D3A]">mes merveilles.</span>
               </h1>
 
               <p className="mt-6 max-w-xl font-body text-[17px] leading-[1.78] text-[#443E37]">
-                Pour toi, <strong className="font-semibold text-[#1C1917]">Lyddie Takem</strong> —
+                Pour toi, <strong className="font-semibold text-[#1C1917]">Lyddie Takem</strong>,
                 une femme lumineuse, sincère et rare. Que ces douze nouveaux mois t’offrent autant
                 de beauté, de sérénité et de joie que tu en répands autour de toi.
               </p>
-
-              <div className="mt-9 flex flex-wrap items-center gap-4">
-                <a
-                  href="#lettre"
-                  className="inline-flex items-center justify-center rounded-full border border-[#1C1917] bg-[#1C1917] px-7 py-3 font-ui text-[13px] font-medium text-[#FBF9F5] transition-colors hover:bg-[#3A332C] whitespace-nowrap shrink-0"
-                >
-                  Lire la lettre complète
-                </a>
-                <button
-                  type="button"
-                  onClick={onToggleSound}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#D4C9B3] px-5 py-3 font-ui text-[13px] font-medium text-[#443E37] transition-colors hover:border-[#9A7B3E] hover:text-[#1C1917] whitespace-nowrap shrink-0"
-                >
-                  {soundEnabled ? (
-                    <>
-                      <Volume2 className="h-4 w-4 text-[#9A7B3E]" aria-hidden="true" />
-                      Ambiance sonore active
-                    </>
-                  ) : (
-                    <>
-                      <VolumeX className="h-4 w-4 text-[#7D7469]" aria-hidden="true" />
-                      Activer la musique douce
-                    </>
-                  )}
-                </button>
-              </div>
             </div>
 
             <div className="lg:col-span-6 flex flex-col justify-center">
@@ -435,13 +399,29 @@ export default function EditorialLetter({
               {ESSENCE_CARDS.map((card) => (
                 <article key={card.number} className="flex flex-col">
                   <figure>
-                    <div className="overflow-hidden rounded-[6px] border border-[#DDD4C1] bg-[#E8DFCE] aspect-[4/3]">
+                    <div
+                      className={`relative overflow-hidden rounded-[6px] border aspect-[4/3] ${
+                        card.isAnimated
+                          ? 'border-[#C9A45C] bg-[#16121A] shadow-[0_14px_38px_rgba(201,164,92,0.28)]'
+                          : 'border-[#DDD4C1] bg-[#E8DFCE]'
+                      }`}
+                    >
                       <SafeImage
                         src={card.image}
                         alt={card.imageAlt}
                         fallbackTitle={card.title}
-                        className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+                        className={`h-full w-full object-cover ${
+                          card.isAnimated
+                            ? 'animate-anime-card'
+                            : 'transition-transform duration-700 hover:scale-[1.03]'
+                        }`}
                       />
+                      {card.isAnimated && (
+                        <div
+                          aria-hidden="true"
+                          className="animate-anime-sweep pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#FFF0B8]/38 to-transparent"
+                        />
+                      )}
                     </div>
                     <figcaption className="mt-3 font-display text-[13px] italic text-[#6E655A]">
                       {card.caption}
@@ -583,29 +563,70 @@ export default function EditorialLetter({
                       </div>
                     )}
                   </div>
-
-                  <div className="mt-10 flex items-center justify-between border-t border-[#DFD5C0] pt-5">
-                    <button
-                      type="button"
-                      onClick={(e) =>
-                        handleSelectMonth((selectedMonthIdx + 11) % 12, e)
-                      }
-                      className="cursor-pointer font-ui text-[13px] font-medium text-[#5C554D] hover:text-[#1C1917] transition-colors whitespace-nowrap"
-                    >
-                      ← Mois précédent
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) =>
-                        handleSelectMonth((selectedMonthIdx + 1) % 12, e)
-                      }
-                      className="cursor-pointer font-ui text-[13px] font-medium text-[#7F2D3A] hover:text-[#1C1917] transition-colors whitespace-nowrap"
-                    >
-                      Mois suivant →
-                    </button>
-                  </div>
                 </div>
               </div>
+            </div>
+
+            {/* Always-Visible Fixed Mysterious Birthday Surprise Trigger (reveals sealed photo only on click!) */}
+            <div className="mt-12 rounded-[10px] border border-[#C9A45C]/75 bg-gradient-to-br from-[#FBF5E4] via-[#F5E7C3] to-[#EBD5A3] px-7 py-10 text-center shadow-[0_24px_65px_rgba(122,81,29,0.14)] sm:px-12 sm:py-12">
+              <p className="inline-flex items-center gap-2 font-ui text-[11.5px] font-semibold tracking-[0.16em] text-[#6E222C] uppercase">
+                <Gift className="h-3.5 w-3.5" aria-hidden="true" />
+                Double surprise · 8 février 2027
+              </p>
+
+              <button
+                type="button"
+                onClick={handleOpenBirthdaySurprise}
+                aria-label="Ouvrir la surprise pour ton anniversaire"
+                className="group mx-auto mt-7 block w-full max-w-[260px] cursor-pointer rounded-[8px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E222C]"
+              >
+                {/* Mysterious CLOSED antique cotton envelope sealed with a burgundy wax medallion */}
+                <div className="relative aspect-[1.52/1] w-full overflow-hidden rounded-[6px] border border-[#B88F46]/70 bg-gradient-to-b from-[#FAF2DF] via-[#F1E2BF] to-[#E2C894] shadow-[0_22px_48px_rgba(52,30,8,0.24)] transition-transform duration-300 group-hover:-translate-y-1.5">
+                  <svg
+                    viewBox="0 0 300 198"
+                    className="h-full w-full"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <polygon points="0,0 150,112 0,198" fill="#EBDAAD" />
+                    <polygon points="300,0 150,112 300,198" fill="#E3CE9E" />
+                    <polygon points="0,198 150,94 300,198" fill="#F4E6C6" />
+                    <polygon points="0,0 150,118 300,0" fill="#FBF3DF" />
+                    <polyline
+                      points="0,0 150,118 300,0"
+                      fill="none"
+                      stroke="#C49B54"
+                      strokeOpacity="0.65"
+                      strokeWidth="1.5"
+                    />
+                  </svg>
+                  {/* Glossy Burgundy Wax Seal */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute left-1/2 top-[56%] flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#F6D585]/65 bg-[radial-gradient(circle_at_32%_28%,#C4495A_0%,#852332_52%,#420C14_100%)] shadow-[0_8px_20px_rgba(32,6,12,0.48),inset_0_2px_4px_rgba(255,214,218,0.38)] transition-transform duration-300 group-hover:scale-105"
+                  >
+                    <span className="font-calligraphy text-[20px] leading-none text-[#FFF0BE]">
+                      L.T
+                    </span>
+                  </div>
+                </div>
+              </button>
+
+              <h3 className="mt-7 font-display text-[clamp(1.95rem,3.4vw,2.75rem)] font-medium leading-tight text-[#2B1A0E]">
+                Surprise pour ton anniversaire
+              </h3>
+              <p className="mx-auto mt-3 max-w-md font-body text-[15.5px] leading-[1.8] text-[#4A3828]">
+                Un souvenir précieux y est gardé secret… appuie pour découvrir ce qui t’attend.
+              </p>
+
+              <button
+                type="button"
+                onClick={handleOpenBirthdaySurprise}
+                className="mt-7 inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-[#6E222C] px-8 py-3.5 font-ui text-[13px] font-medium text-[#FDF6E3] shadow-[0_10px_28px_rgba(110,34,44,0.28)] transition-all duration-200 hover:bg-[#521820] hover:scale-[1.02] whitespace-nowrap shrink-0"
+              >
+                <Gift className="h-4 w-4 text-[#F3D487]" aria-hidden="true" />
+                Surprise pour ton anniversaire
+              </button>
             </div>
           </div>
         </section>
@@ -733,8 +754,35 @@ export default function EditorialLetter({
           </div>
         </section>
 
-        {/* SECTION 6: Midnight Velvet Closing Toast */}
-        <footer className="relative overflow-hidden bg-[#090C14] py-24 text-[#FBF9F5] lg:py-32">
+        {/* SECTION 6: "Ce n’est pas encore fini…" Interactive 3D Luxury Gift */}
+        <section className="relative overflow-hidden border-t border-[#E4C47C]/25 bg-gradient-to-b from-[#0C0F19] via-[#12101A] to-[#090C14] py-24 text-[#FBF9F5] lg:py-28">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-radial from-[#C9A45C]/12 via-[#7F2D3A]/6 to-transparent"
+          />
+          <div className="relative z-10 mx-auto max-w-[960px] px-6 text-center">
+            <h2 className="font-display text-[clamp(2.2rem,4.5vw,3.8rem)] italic font-medium leading-[1.12] text-[#FBF2DA]">
+              Ce n’est pas encore fini…
+            </h2>
+            <p className="mx-auto mt-3 max-w-md font-body text-[16px] leading-relaxed text-[#E9E2D4]/78">
+              Il reste une dernière attention cachée dans ce coffret.
+            </p>
+
+            <div className="mt-10">
+              <RealisticGift3D
+                onAnticipate={() => onWaxCrack(1)}
+                onOpenGift={(x, y) => {
+                  onPlaySecretPiano();
+                  onFireworkBurst(x, Math.max(120, y - 90));
+                  onPetalShower(x, y, 56);
+                }}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 7: Midnight Velvet Closing Toast */}
+        <footer className="relative overflow-hidden border-t border-[#E4C47C]/15 bg-[#090C14] py-24 text-[#FBF9F5] lg:py-32">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-radial from-[#C9A45C]/14 via-transparent to-transparent"
@@ -793,17 +841,23 @@ export default function EditorialLetter({
         </footer>
       </main>
 
-      {/* Secret Majestic Letter revealed when touching the first white letter */}
+      {/* Secret Majestic Letter sealed with 3-tap wax breaking */}
       <SecretMajesticLetter
         isOpen={secretLetterOpen}
         onClose={() => setSecretLetterOpen(false)}
+        onWaxCrack={onWaxCrack}
+        onSealBroken={() => {
+          onPlaySecretPiano();
+          onFireworkBurst(window.innerWidth * 0.5, window.innerHeight * 0.28);
+          onPetalShower(window.innerWidth / 2, window.innerHeight * 0.45, 56);
+        }}
         onReplayPiano={() => {
           onPlaySecretPiano();
           onPetalShower(window.innerWidth / 2, window.innerHeight * 0.3, 24);
         }}
       />
 
-      {/* Double Surprise Modal for Lyddie Takem's Birthday on 8 février */}
+      {/* Double Surprise Modal for Lyddie Takem's Birthday (locked until 8 février 2027) */}
       <BirthdaySurpriseModal
         isOpen={birthdayModalOpen}
         onClose={() => setBirthdayModalOpen(false)}

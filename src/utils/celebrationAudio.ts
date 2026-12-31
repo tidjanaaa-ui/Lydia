@@ -395,3 +395,76 @@ export function playRealisticFireworkExplosion(enabled: boolean, scale = 1) {
 export function playFireworkSound(enabled: boolean) {
   playRealisticFireworkExplosion(enabled, 0.9);
 }
+
+/**
+ * Realistic, delicate wax-seal fracture sound built with clean damped resonant
+ * sine transients (no white noise grain, no startling harshness).
+ */
+export function playWaxCrackSound(enabled: boolean, stage: 1 | 2 | 3 = 1) {
+  if (!enabled) return;
+  const g = ensureAudioGraph();
+  if (!g) return;
+
+  const { ctx, dry } = g;
+  const now = ctx.currentTime + 0.012;
+  const power = stage === 3 ? 1.15 : stage === 2 ? 0.92 : 0.72;
+
+  // Short crisp wax-snap micro-transients mimicking hairline fissures cracking
+  const clicks =
+    stage === 3
+      ? [
+          { t: 0.0, f: 920, d: 0.045, v: 0.075 },
+          { t: 0.022, f: 1480, d: 0.038, v: 0.068 },
+          { t: 0.055, f: 680, d: 0.065, v: 0.09 },
+          { t: 0.088, f: 1920, d: 0.035, v: 0.055 },
+        ]
+      : stage === 2
+        ? [
+            { t: 0.0, f: 1180, d: 0.04, v: 0.065 },
+            { t: 0.03, f: 1680, d: 0.03, v: 0.05 },
+          ]
+        : [{ t: 0.0, f: 1320, d: 0.036, v: 0.058 }];
+
+  clicks.forEach((c) => {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(c.f, now + c.t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(180, c.f * 0.28), now + c.t + c.d);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now + c.t);
+    gain.gain.linearRampToValueAtTime(c.v * power, now + c.t + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + c.t + c.d);
+
+    osc.connect(gain);
+    gain.connect(dry);
+    osc.onended = () => {
+      osc.disconnect();
+      gain.disconnect();
+    };
+    osc.start(now + c.t);
+    osc.stop(now + c.t + c.d + 0.02);
+  });
+
+  // Soft body thud when the seal completely splits open on tap 3 or envelope crack
+  if (stage === 3) {
+    const thud = ctx.createOscillator();
+    thud.type = 'sine';
+    thud.frequency.setValueAtTime(175, now + 0.02);
+    thud.frequency.exponentialRampToValueAtTime(64, now + 0.24);
+
+    const thudGain = ctx.createGain();
+    thudGain.gain.setValueAtTime(0.0001, now + 0.02);
+    thudGain.gain.linearRampToValueAtTime(0.095, now + 0.032);
+    thudGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+    thud.connect(thudGain);
+    thudGain.connect(dry);
+    thud.onended = () => {
+      thud.disconnect();
+      thudGain.disconnect();
+    };
+    thud.start(now + 0.02);
+    thud.stop(now + 0.3);
+  }
+}

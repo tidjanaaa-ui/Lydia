@@ -23,6 +23,7 @@ export interface EssenceCard {
   image: string;
   imageAlt: string;
   caption: string;
+  isAnimated?: boolean;
 }
 
 export interface MonthWish {
@@ -43,10 +44,13 @@ export interface SecretLetter {
   signature: string;
 }
 
+export const CRESCENT_MOON_IMAGE =
+  '/src/assets/images/crescent_moon_silhouette_1798691356350.jpg';
+
 export const HERO_IMAGE = {
   src: '/src/assets/images/hero_midnight_roses_1798678722203.jpg',
   alt: "Enveloppe en papier coton ivoire scellée à la cire sur velours bleu nuit, entourée de pétales de rose et de bougies dorées",
-  caption: 'Fig. 01 — Touche cette lettre blanche pour ouvrir le manuscrit secret.',
+  caption: 'Fig. 01 — Touche cette lettre blanche pour briser le sceau du manuscrit secret.',
 };
 
 export const SECRET_MAJESTIC_LETTER: SecretLetter = {
@@ -175,27 +179,28 @@ export const ESSENCE_CARDS: EssenceCard[] = [
     title: 'Ta force tranquille',
     subtitle: 'Résilience & sérénité',
     body: "Tu sais garder le cap même quand tout s'accélère autour de toi. Sans bruit, sans chercher à impressionner, tu avances avec une assurance qui force le respect et rassure ceux qui t'aiment.",
-    image: '/src/assets/images/vignette_strength_1798678721295.jpg',
-    imageAlt: "Vase en céramique avec des anémones blanches et des rameaux d'olivier baignés de lumière matinale",
-    caption: 'Fig. 02 — La grâce calme des matins clairs.',
+    image: '/src/assets/images/essence_real_strength_1798691355421.jpg',
+    imageAlt: "Terrasse baignée de soleil matinal face à l'océan, vase en céramique garni de roses blanches et de rameaux d'olivier",
+    caption: 'Fig. 02 — La grâce calme des matins face à la mer.',
   },
   {
     number: '02',
     title: 'Ta lumière contagieuse',
-    subtitle: 'Joie & chaleur humaine',
-    body: "Il y a dans ta façon de rire, d'écouter et de célébrer les petites choses une énergie précieuse. Une simple conversation avec toi suffit souvent à transformer une journée ordinaire en un souvenir heureux.",
-    image: '/src/assets/images/vignette_light_1798678721280.jpg',
-    imageAlt: 'Deux coupes de champagne illuminées à la bougie auprès de pétales de pivoine',
-    caption: 'Fig. 03 — L’éclat doré des instants partagés.',
+    subtitle: 'Aura dorée & esprit d’aventure',
+    body: "Il y a dans ta façon de rire, de rêver et de rayonner une énergie spectaculaire, digne d'une grande scène d'anime. Une simple discussion avec toi illumine aussitôt l'atmosphère autour de toi.",
+    image: '/src/assets/images/essence_jojo_anime_1798691356660.jpg',
+    imageAlt: "Illustration animée dramatique dorée inspirée d'une esthétique baroque, boussole ancienne lumineuse, ruban bordeaux et pétales scintillants",
+    caption: 'Fig. 03 — Édition animée dorée · Un clin d’œil à ton univers.',
+    isAnimated: true,
   },
   {
     number: '03',
     title: 'La rareté de ton cœur',
     subtitle: 'Loyauté & authenticité',
-    body: "Dans une époque où tout va vite et où les promesses s'effacent parfois facilement, ta sincérité est un trésor. Quand tu tiens à quelqu'un, tu es là vraiment — et cela n'a pas de prix.",
-    image: '/src/assets/images/vignette_heart_1798678721737.jpg',
-    imageAlt: 'Lettres en papier archival nouées d’un ruban de soie près de roses blanches et d’un bougeoir en laiton',
-    caption: 'Fig. 04 — Ce qui demeure fidèle au fil des saisons.',
+    body: "Dans une époque où tout va vite et où les promesses s'effacent parfois facilement, ta sincérité est un trésor. Quand tu tiens à quelqu'un, tu es là vraiment, et cela n'a pas de prix.",
+    image: '/src/assets/images/essence_real_heart_1798691357490.jpg',
+    imageAlt: 'Lettres en papier coton nouées d’un ruban bordeaux près d’un sceau en cire dorée, d’un stylo en laiton, de roses blanches et d’une bougie allumée',
+    caption: 'Fig. 04 — Ce qui demeure fidèle au fil du temps.',
   },
 ];
 

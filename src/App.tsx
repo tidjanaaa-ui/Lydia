@@ -5,6 +5,7 @@ import LuxuryEnvelope from './components/LuxuryEnvelope';
 import EditorialLetter from './components/EditorialLetter';
 import LiveCountdown2027 from './components/LiveCountdown2027';
 import RisingWishesLayer from './components/RisingWishesLayer';
+import MoonWhisper from './components/MoonWhisper';
 import {
   playBirthdayPiano,
   playChimeSound,
@@ -13,9 +14,11 @@ import {
   playRealisticFireworkExplosion,
   playRealisticFireworkLaunch,
   playSecretLetterPiano,
+  playWaxCrackSound,
   startBackgroundMusic,
   stopBackgroundMusic,
 } from './utils/celebrationAudio';
+import { CRESCENT_MOON_IMAGE } from './data/wishesContent';
 
 type Stage = 'arrival' | 'exploding' | 'letter';
 
@@ -131,11 +134,66 @@ export default function App() {
         <div
           className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#070A12] via-[#0D1322] to-[#131829] px-4 py-14 text-[#FBF9F5]"
         >
-          {/* Ambient warm celestial glow behind center */}
+          {/* Subtle starry Milky Way backdrop (left half of photo only, seamlessly faded so moon is never duplicated) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-radial from-[#C9A45C]/12 via-[#7F2D3A]/5 to-transparent"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+          >
+            <img
+              src={CRESCENT_MOON_IMAGE}
+              alt=""
+              referrerPolicy="no-referrer"
+              className="h-full w-full object-cover object-left opacity-42 select-none"
+              style={{
+                maskImage: 'linear-gradient(90deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 32%, transparent 50%)',
+                WebkitMaskImage:
+                  'linear-gradient(90deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 32%, transparent 50%)',
+              }}
+            />
+          </div>
+          {/* Soft atmospheric bottom horizon & ambient starlight gradient */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070A12] via-transparent to-[#070A12]/42"
           />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-radial from-[#C9A45C]/10 via-[#7F2D3A]/4 to-transparent"
+          />
+
+          {/* Full, unclipped realistic crescent moon + seated silhouette (desktop: poetic upper-right sky looking toward the envelope) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-[2%] top-[11%] z-[12] hidden aspect-square w-[clamp(260px,30vw,450px)] select-none md:block"
+          >
+            {/* Atmospheric moonlight scattering halo */}
+            <div className="absolute -inset-8 rounded-full bg-radial from-[#F4DFAD]/18 via-[#A8BBE0]/8 to-transparent blur-2xl" />
+            <div
+              className="relative h-full w-full overflow-hidden"
+              style={{
+                maskImage:
+                  'radial-gradient(ellipse 48% 49% at 50% 50%, black 62%, rgba(0,0,0,0.85) 76%, transparent 99%)',
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 48% 49% at 50% 50%, black 62%, rgba(0,0,0,0.85) 76%, transparent 99%)',
+              }}
+            >
+              <img
+                src={CRESCENT_MOON_IMAGE}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="absolute select-none"
+                style={{
+                  width: '202%',
+                  height: 'auto',
+                  maxWidth: 'none',
+                  left: '-98.5%',
+                  top: '-2.3%',
+                  filter: 'contrast(1.06) brightness(1.06)',
+                }}
+              />
+            </div>
+            {stage === 'arrival' && <MoonWhisper variant="desktop" />}
+          </div>
 
           {/* Subtle sound control top right */}
           <button
@@ -183,28 +241,67 @@ export default function App() {
           {/* Centerpiece Act I: Live Synchronized Countdown, Arrival Heading & Luxury Wax-Sealed Envelope */}
           {!showGrandBanner && (
             <div
-              className={`relative z-20 flex w-full max-w-3xl flex-col items-center text-center transition-all duration-700 ${
+              className={`relative z-20 flex w-full max-w-3xl flex-col items-center text-center transition-all duration-700 md:pr-[24vw] lg:max-w-4xl lg:pr-[22vw] xl:pr-[18vw] ${
                 stage === 'exploding' ? 'scale-105 opacity-0 pointer-events-none' : 'opacity-100'
               }`}
             >
+              {/* Mobile/narrow-screen complete crescent moon & seated silhouette centered clearly above the countdown */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none mb-3 flex flex-col items-center md:hidden"
+              >
+                <div className="relative ml-4 aspect-square w-[224px] select-none sm:ml-0 sm:w-[250px]">
+                  <div className="absolute -inset-5 rounded-full bg-radial from-[#F4DFAD]/20 via-[#A8BBE0]/8 to-transparent blur-xl" />
+                  <div
+                    className="relative h-full w-full overflow-hidden"
+                    style={{
+                      maskImage:
+                        'radial-gradient(ellipse 48% 49% at 50% 50%, black 62%, rgba(0,0,0,0.85) 76%, transparent 99%)',
+                      WebkitMaskImage:
+                        'radial-gradient(ellipse 48% 49% at 50% 50%, black 62%, rgba(0,0,0,0.85) 76%, transparent 99%)',
+                    }}
+                  >
+                    <img
+                      src={CRESCENT_MOON_IMAGE}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                      className="absolute select-none"
+                      style={{
+                        width: '202%',
+                        height: 'auto',
+                        maxWidth: 'none',
+                        left: '-98.5%',
+                        top: '-2.3%',
+                        filter: 'contrast(1.06) brightness(1.06)',
+                      }}
+                    />
+                  </div>
+                  {stage === 'arrival' && <MoonWhisper variant="mobile" />}
+                </div>
+              </div>
+
               <div className="mb-2">
                 <LiveCountdown2027 />
               </div>
 
-              <h1 className="mt-4 font-display text-[clamp(2.5rem,5.8vw,4.9rem)] font-medium leading-[1.06] text-[#FBF9F5]">
+              <h1 className="mt-4 font-display text-[clamp(2.4rem,5.4vw,4.7rem)] font-medium leading-[1.06] text-[#FBF9F5]">
                 Bonne Année <span className="italic text-[#F1D89B] tabular-nums">2027</span>
               </h1>
 
-              <p className="mt-3 max-w-lg font-body text-[16px] leading-relaxed text-[#E9E2D4]/80 sm:text-[17px]">
+              <p className="mt-3 max-w-lg font-body text-[15.5px] leading-relaxed text-[#E9E2D4]/85 sm:text-[17px]">
                 Une lettre scellée avec affection t’attend pour ce passage vers une nouvelle année,{' '}
                 <span className="text-[#FBF2DA] font-medium">Lyddie Takem</span>.
               </p>
 
-              <div className="mt-10 w-full sm:mt-12">
-                <LuxuryEnvelope isOpening={isOpeningEnvelope} onOpen={handleOpenEnvelope} />
+              <div className="mt-6 w-full sm:mt-8">
+                <LuxuryEnvelope
+                  isOpening={isOpeningEnvelope}
+                  onCrack={() => playWaxCrackSound(soundEnabled, 3)}
+                  onOpen={handleOpenEnvelope}
+                />
               </div>
 
-              <p className="mt-10 font-ui text-[11px] tracking-[0.14em] text-[#FBF9F5]/38">
+              <p className="mt-9 font-ui text-[11px] tracking-[0.14em] text-[#FBF9F5]/45">
                 Clique n’importe où dans le ciel pour lancer un feu d’artifice
               </p>
             </div>
@@ -213,11 +310,7 @@ export default function App() {
           {/* Centerpiece Act II: Grand Explosion Reveal ("Bienvenue dans l’année 2027, mes merveilles") */}
           {showGrandBanner && (
             <div className="relative z-40 flex max-w-3xl flex-col items-center rounded-[28px] bg-[#090C14]/72 px-7 py-10 text-center backdrop-blur-[6px] ring-1 ring-[#E4C47C]/18 sm:px-12 sm:py-12">
-              <p className="animate-soft-fade-up font-ui text-[12px] tracking-[0.24em] text-[#E4C47C] uppercase">
-                Minuit vient de sonner · Pour Lyddie Takem
-              </p>
-
-              <h1 className="animate-reveal-title mt-5 font-display text-[clamp(2.65rem,6.5vw,5.4rem)] font-medium leading-[1.08] text-[#FBF9F5] drop-shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
+              <h1 className="animate-reveal-title font-display text-[clamp(2.65rem,6.5vw,5.4rem)] font-medium leading-[1.08] text-[#FBF9F5] drop-shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
                 Bienvenue dans l’année 2027,{' '}
                 <span className="block italic text-[#F4DA9C]">mes merveilles</span>
               </h1>
@@ -265,15 +358,6 @@ export default function App() {
       {/* ACT III: Full Warm Archival Editorial Letter & Keepsake Experience */}
       {stage === 'letter' && (
         <EditorialLetter
-          soundEnabled={soundEnabled}
-          onToggleSound={() => {
-            setSoundEnabled((prev) => {
-              const next = !prev;
-              if (next) startBackgroundMusic(true);
-              else stopBackgroundMusic();
-              return next;
-            });
-          }}
           onFireworkBurst={(x, y) => {
             canvasRef.current?.triggerFireworkBurst(x, y);
             playFireworkSound(soundEnabled);
@@ -288,6 +372,7 @@ export default function App() {
           onChime={(offset = 0) => playChimeSound(soundEnabled, offset)}
           onPlaySecretPiano={() => playSecretLetterPiano(soundEnabled)}
           onPlayBirthdayPiano={() => playBirthdayPiano(soundEnabled)}
+          onWaxCrack={(stage) => playWaxCrackSound(soundEnabled, stage)}
         />
       )}
     </div>
