@@ -1,0 +1,6 @@
+{
+  "name": "Bonne Année 2027 — Lyddie Takem",
+  "description": "Une lettre interactive et lumineuse pour souhaiter une merveilleuse année 2027 à Lyddie Takem, entre feux d'artifice, enveloppe scellée, pétales dorés et vœux sincères.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,292 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Lora", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-midnight: #090C14;
+  --color-midnight-soft: #121726;
+  --color-paper: #FBF9F5;
+  --color-paper-warm: #F4EFE6;
+  --color-ink: #1C1917;
+  --color-ink-muted: #5C554D;
+  --color-gold: #B08D44;
+  --color-gold-bright: #E4C47C;
+  --color-bordeaux: #7F2D3A;
+  --color-rose-petal: #E8C5C8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.font-ui {
+  font-family: var(--font-sans);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-handwriting {
+  font-family: "Charm", "Cormorant Garamond", Georgia, cursive;
+}
+
+.font-calligraphy {
+  font-family: "Pinyon Script", "Charm", "Cormorant Garamond", cursive;
+}
+
+.antique-gold-parchment {
+  background-color: #eedbb0;
+  background-image:
+    radial-gradient(ellipse at 18% 12%, rgba(255, 249, 224, 0.82) 0%, transparent 48%),
+    radial-gradient(ellipse at 86% 22%, rgba(212, 169, 88, 0.36) 0%, transparent 46%),
+    radial-gradient(ellipse at 22% 84%, rgba(196, 149, 68, 0.32) 0%, transparent 50%),
+    radial-gradient(ellipse at 82% 88%, rgba(168, 118, 42, 0.34) 0%, transparent 52%),
+    radial-gradient(rgba(122, 82, 24, 0.085) 1px, transparent 0),
+    radial-gradient(rgba(155, 108, 36, 0.06) 1px, transparent 0),
+    linear-gradient(158deg, #f6e8c2 0%, #ebd19a 34%, #e5c686 68%, #d7b26d 100%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 22px 22px, 15px 15px, 100% 100%;
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 9px 11px, 0 0;
+  box-shadow:
+    0 42px 120px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(201, 156, 70, 0.58),
+    inset 0 0 95px rgba(124, 80, 20, 0.34),
+    inset 0 0 26px rgba(92, 56, 12, 0.28);
+}
+
+/* Tactile 3D Envelope */
+.envelope-stage {
+  perspective: 1400px;
+}
+
+.envelope-flap {
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transition: transform 950ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.envelope-flap-open {
+  transform: rotateX(-176deg);
+}
+
+.envelope-letter-card {
+  transition: transform 1050ms cubic-bezier(0.16, 1, 0.3, 1), opacity 600ms ease;
+}
+
+.envelope-letter-rise {
+  transform: translateY(-64%) scale(1.03);
+}
+
+.wax-seal-texture {
+  background: radial-gradient(circle at 32% 28%, #A84050 0%, #7F2D3A 58%, #541B25 100%);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.45),
+    inset 0 2px 3px rgba(255, 224, 210, 0.35),
+    inset 0 -3px 6px rgba(32, 6, 12, 0.6);
+}
+
+.cotton-paper {
+  background:
+    radial-gradient(circle at 18% 15%, rgba(255, 255, 255, 0.72), transparent 52%),
+    radial-gradient(circle at 85% 85%, rgba(214, 198, 170, 0.35), transparent 55%),
+    linear-gradient(155deg, #FBF7EF 0%, #F1E8D8 52%, #E8DCC7 100%);
+}
+
+.paper-grain {
+  background-image:
+    radial-gradient(rgba(120, 96, 68, 0.055) 1px, transparent 0),
+    radial-gradient(rgba(120, 96, 68, 0.035) 1px, transparent 0);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+}
+
+@keyframes gentleDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-0.4deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(0.4deg);
+  }
+}
+
+@keyframes floatWish {
+  0% {
+    transform: translate3d(0, 16px, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  82% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(0, -28px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes envelopeFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes sealHalo {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes revealHeroTitle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.95);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes softFadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes goldFlashRing {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3.2);
+  }
+}
+
+@keyframes ambientCandleFlicker {
+  0%, 100% { opacity: 0.55; }
+  45% { opacity: 0.72; }
+  75% { opacity: 0.48; }
+}
+
+.animate-envelope-float {
+  animation: envelopeFloat 5.2s ease-in-out infinite;
+}
+
+.animate-seal-halo {
+  animation: sealHalo 3.2s ease-in-out infinite;
+}
+
+.animate-reveal-title {
+  animation: revealHeroTitle 1100ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-soft-fade-up {
+  animation: softFadeUp 850ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-gold-ring {
+  animation: goldFlashRing 1250ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-candle-glow {
+  animation: ambientCandleFlicker 4s ease-in-out infinite;
+}
+
+@keyframes wishRise {
+  0% {
+    transform: translate3d(0, 6vh, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.78;
+  }
+  86% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(0, -108vh, 0);
+    opacity: 0;
+  }
+}
+
+.animate-float-wish {
+  animation: floatWish 9.5s ease-in-out infinite;
+}
+
+.animate-wish-rise {
+  animation-name: wishRise;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-envelope-float,
+  .animate-seal-halo,
+  .animate-float-wish,
+  .animate-wish-rise,
+  .animate-candle-glow {
+    animation: none !important;
+  }
+  .envelope-flap,
+  .envelope-letter-card {
+    transition-duration: 150ms !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Custom warm scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F4EFE6;
+}
+::-webkit-scrollbar-thumb {
+  background: #C9B899;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A89065;
+}
